@@ -4,21 +4,17 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 
 
-@pytest.fixture(params=["desktop", "mobile"])
-def setup_browser(request):
+@pytest.fixture
+def browser_desktop_and_mobile(request):
     """Фикстура для настройки и управления браузером Chrome через Selene"""
+    width, height = request.param
 
     chrome_options = Options()
     chrome_options.add_argument("--no-sandbox")
     chrome_options.add_argument("--disable-dev-shm-usage")
     chrome_options.add_argument("--disable-gpu")
 
-    if request.param == "desktop":
-        chrome_options.add_argument("--window-size=1920,1080")
-    elif request.param == "mobile":
-        chrome_options.add_argument("--window-size=390,844")
-    else:
-        raise ValueError(f"Передан некорректный параметр '{request.param}'")
+    chrome_options.add_argument(f"--window-size={width},{height}")
 
     driver = webdriver.Chrome(options=chrome_options)
 
@@ -37,4 +33,7 @@ def setup_browser(request):
     browser.config.timeout = 10
     browser.config.save_page_source_on_failure = False
 
-    return browser, request.param
+    yield browser
+
+    # Закрываем браузер после теста
+    browser.quit()
